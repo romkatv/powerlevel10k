@@ -8,7 +8,7 @@
 # Usage: gitstatus_start [OPTION]...
 #
 #   -t FLOAT  Fail the self-check on initialization if not getting a response from
-#             gitstatusd for this this many seconds. Defaults to 5.
+#             gitstatusd for this many seconds. Defaults to 5.
 #
 #   -s INT    Report at most this many staged changes; negative value means infinity.
 #             Defaults to 1.
