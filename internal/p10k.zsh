@@ -8446,7 +8446,10 @@ _p9k_init_prompt() {
 
   local -i num_lines=$#_p9k_line_segments_left
   if (( $+terminfo[cuu1] )); then
-    _p9k_escape $terminfo[cuu1]
+    local cuu1=$terminfo[cuu1]
+    # Let terminfo process padding instead of printing it as prompt text.
+    [[ $cuu1 == *'$<'* ]] && cuu1=$(builtin echoti cuu1)
+    _p9k_escape $cuu1
     if (( __p9k_ksh_arrays )); then
       local scroll=$'${_p9k_t[${_p9k__ruler_i:-1}-1]:+\n'$_p9k__ret'}'
     else
