@@ -4580,7 +4580,7 @@ prompt_kubecontext() {
       : ${namespace:=default}
       # gke_my-account_us-east1-a_cluster-01
       # gke_my-account_us-east1_cluster-01
-      if [[ $cluster == (#b)gke_(?*)_(asia|australia|europe|northamerica|southamerica|us)-([a-z]##<->)(-[a-z]|)_(?*) ]]; then
+      if [[ $cluster == (#b)gke_(?*)_(africa|asia|australia|europe|me|northamerica|southamerica|us)-([a-z]##<->)(-[a-z]|)_(?*) ]]; then
         cloud_name=gke
         cloud_account=$match[1]
         cloud_zone=$match[2]-$match[3]$match[4]
