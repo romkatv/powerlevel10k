@@ -1342,17 +1342,18 @@ _p9k_prompt_fvm_init() {
 ################################################################
 # Segment that displays the battery status in levels and colors
 prompt_battery() {
-  [[ $_p9k_os == (Linux|Android) ]] && _p9k_prompt_battery_set_args
+  [[ $_p9k_os == Linux ]] && _p9k_prompt_battery_set_args
   (( $#_p9k__battery_args )) && _p9k_prompt_segment "${_p9k__battery_args[@]}"
 }
 
 _p9k_prompt_battery_init() {
   typeset -ga _p9k__battery_args=()
-  if [[ $_p9k_os == OSX && $+commands[pmset] == 1 ]]; then
+  if [[ $_p9k_os == OSX && $+commands[pmset] == 1 ]] ||
+     [[ $_p9k_os == Android && $+commands[termux-battery-status] == 1 ]]; then
     _p9k__async_segments_compute+='_p9k_worker_invoke battery _p9k_prompt_battery_compute'
     return
   fi
-  if [[ $_p9k_os != (Linux|Android) ||
+  if [[ $_p9k_os != Linux ||
         -z /sys/class/power_supply/(CMB*|BAT*|*battery)/(energy_full|charge_full|charge_counter)(#qN) ]]; then
     typeset -g "_p9k__segment_cond_${_p9k__prompt_side}[_p9k__segment_index]"='${:-}'
   fi
@@ -1409,7 +1410,39 @@ _p9k_prompt_battery_set_args() {
       esac
     ;;
 
-    Linux|Android)
+    Android)
+      # Android restricts access to /sys/class/power_supply, so read the battery
+      # state through the Termux API instead.
+      (( $+commands[termux-battery-status] )) || return
+      local battery_info
+      battery_info=$(termux-battery-status 2>/dev/null) || return
+      [[ -n $battery_info ]] || return
+
+      [[ $battery_info =~ '"percentage"[[:space:]]*:[[:space:]]*([0-9]+)' ]] || return
+      bat_percent=$match[1]
+
+      local battery_status
+      [[ $battery_info =~ '"status"[[:space:]]*:[[:space:]]*"([^"]*)"' ]] && battery_status=$match[1]
+
+      remain=''
+      case $battery_status in
+        FULL)
+          state=CHARGED
+        ;;
+        CHARGING)
+          if (( bat_percent == 100 )); then
+            state=CHARGED
+          else
+            state=CHARGING
+          fi
+        ;;
+        *)
+          (( bat_percent < _POWERLEVEL9K_BATTERY_LOW_THRESHOLD )) && state=LOW || state=DISCONNECTED
+        ;;
+      esac
+    ;;
+
+    Linux)
       # See https://sourceforge.net/projects/acpiclient.
       local -a bats=( /sys/class/power_supply/(CMB*|BAT*|*battery)/(FN) )
       (( $#bats )) || return
