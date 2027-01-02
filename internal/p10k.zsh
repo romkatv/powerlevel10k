@@ -2538,6 +2538,7 @@ function _p9k_nvm_ls_default() {
     ;;
     *)
       dirs=($NVM_DIR/versions/node $NVM_DIR $NVM_DIR/versions/io.js)
+      [[ $v == v<->(|.<->) ]] && v+=.
       v=v${v#v}'*'
     ;;
   esac
